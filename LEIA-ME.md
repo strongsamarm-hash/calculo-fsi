@@ -1,5 +1,7 @@
 # Cálculo FSI
 
+Abrir o app: https://strongsamarm-hash.github.io/calculo-fsi/
+
 Força de impacto de objetos em queda: `F (kgf) = 4,5159 × m × √(h − 1,6)`. FSI a partir de 40 kgf.
 
 ## Publicar no GitHub Pages
