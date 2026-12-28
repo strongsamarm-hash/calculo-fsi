@@ -1,5 +1,5 @@
 /* Ao publicar qualquer mudança, aumente VERSAO: é isso que avisa os aparelhos. */
-const VERSAO = 2, PREFIXO = 'calculo-fsi-', CACHE = PREFIXO + VERSAO;
+const VERSAO = 3, PREFIXO = 'calculo-fsi-', CACHE = PREFIXO + VERSAO;
 const ARQUIVOS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-semi-condensed-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' }))))));
 /* Apaga só os caches antigos deste app, nunca os de outros apps no mesmo endereço. */

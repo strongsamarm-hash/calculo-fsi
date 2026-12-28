@@ -363,6 +363,28 @@ $('enviarPoster').onclick = async () => {
   if (await baixar(posterF.name, posterF)) $('posterNota').textContent = 'Este navegador não envia imagens direto. Ela foi baixada: anexe na conversa ou no e-mail.';
 };
 
+/* ---------- Enviar o aplicativo ---------- */
+const ENDERECO = 'https://strongsamarm-hash.github.io/calculo-fsi/'; // se mudar, gere de novo o QR code do index.html
+const CONVITE = `Cálculo FSI: calcula a força de impacto de objetos em queda. Funciona sem internet depois de instalado.
+
+${ENDERECO}
+
+Para instalar, com internet na primeira vez:
+Android: abra o link no Chrome e toque em Instalar, no topo da tela.
+iPhone: abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra uma vez pelo ícone.`;
+const notaConvite = t => { $('conviteNota').textContent = t };
+async function copiarConvite() {
+  try { await navigator.clipboard.writeText(CONVITE); notaConvite('Link e instruções copiados. Cole na conversa ou no e-mail.') }
+  catch { notaConvite('Não foi possível copiar. O endereço é ' + ENDERECO) }
+}
+$('enviarApp').onclick = () => { notaConvite(''); $('toast').classList.remove('on'); $('convite').showModal() };
+$('fecharConvite').onclick = () => $('convite').close();
+$('copiarLink').onclick = copiarConvite;
+$('enviarLink').onclick = async () => {
+  if (navigator.share) { try { return await navigator.share({ title: 'Cálculo FSI', text: CONVITE }) } catch (x) { if (x.name === 'AbortError') return } }
+  copiarConvite();
+};
+
 /* ---------- Tema, instalação e uso sem internet ---------- */
 if (!demo) {
   const T = ['automático', 'claro', 'escuro']; let t = guarda.le('tema', 0);
