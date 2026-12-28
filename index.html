@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cálculo FSI</title>
+<meta name="claude:search" content="Calculadora em português da força de impacto de um objeto em queda. A pessoa informa massa e altura, ou arrasta o objeto na cena, e vê a força em kgf, a classificação FSI ou não FSI, energia, velocidade e um histórico de avaliações.">
+<meta name="description" content="Calcula a força de impacto de objetos em queda e classifica o potencial de FSI. Funciona sem internet.">
+<meta name="theme-color" content="#0c5465">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="cena" aria-label="Cena da queda">
+  <header>
+    <h1>Cálculo FSI</h1>
+    <button id="instalar" class="fantasma" hidden>Instalar</button>
+    <button id="tema" class="fantasma" aria-label="Trocar tema">Tema: automático</button>
+  </header>
+  <div class="palco">
+    <svg id="svg" aria-hidden="true"></svg>
+    <div id="alca" role="slider" tabindex="0" aria-label="Altura do objeto em metros" aria-valuemin="0"></div>
+    <button id="soltar">Soltar objeto</button>
+  </div>
+</section>
+
+<main>
+  <section id="veredito" class="veredito" data-e="vazio">
+    <p class="forca"><output id="forca" for="massa altura">0,00</output> <span>kgf</span></p>
+    <h2 id="status">Informe massa e altura</h2>
+    <div class="regua" aria-hidden="true"><i id="barra"></i><b></b><span>limite 40 kgf</span></div>
+    <p class="oculto" id="anuncio" aria-live="polite"></p>
+  </section>
+
+  <p id="aviso" class="aviso" hidden></p>
+
+  <section class="entradas">
+    <div class="campo">
+      <label for="massa">Massa do objeto, m (kg)</label>
+      <div class="passo"><button data-alvo="massa" data-d="-1" aria-label="Diminuir massa">−</button><input id="massa" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button data-alvo="massa" data-d="1" aria-label="Aumentar massa">+</button></div>
+    </div>
+    <div class="campo">
+      <label for="altura">Altura da queda, h (m)</label>
+      <div class="passo"><button data-alvo="altura" data-d="-1" aria-label="Diminuir altura">−</button><input id="altura" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><button data-alvo="altura" data-d="1" aria-label="Aumentar altura">+</button></div>
+    </div>
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <div class="chips" id="chips" role="group" aria-label="Objetos comuns"></div>
+    <p class="nota">Pesos aproximados. Confira o peso real e ajuste.</p>
+  </section>
+
+  <section id="detalhes" hidden>
+    <p id="limites" class="limites"></p>
+    <dl>
+      <div><dt>Velocidade no impacto</dt><dd id="vel"></dd></div>
+      <div><dt>Energia da queda</dt><dd id="ene"></dd></div>
+      <div><dt>Tempo de queda</dt><dd id="tem"></dd></div>
+    </dl>
+    <form id="salvar">
+      <input id="nome" maxlength="60" placeholder="Objeto (ex.: chave de impacto)" aria-label="Nome do objeto" autocomplete="off">
+      <input id="local" maxlength="60" placeholder="Local (ex.: plataforma 3)" aria-label="Local" autocomplete="off">
+      <button class="cheio">Salvar avaliação</button>
+      <button type="button" id="enviar">Compartilhar</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="titulo"><h3>Avaliações salvas</h3><button id="csv" hidden>Exportar planilha</button></div>
+    <ul id="lista"></ul>
+    <p id="vazia" class="nota">Nenhuma ainda. Preencha massa e altura e toque em Salvar avaliação. Elas ficam só neste aparelho.</p>
+  </section>
+
+  <details>
+    <summary>Como o cálculo é feito</summary>
+    <p class="formula">F (kgf) = 4,5159 × m × √(h − 1,6)</p>
+    <p>1,6 m é a altura considerada para a cabeça do trabalhador. Se a queda começa abaixo disso, a altura efetiva é 0. A partir de 40 kgf, a classificação é FSI: acidente fatal ou incapacitante.</p>
+    <p>O fator 4,5159 equivale a supor que o impacto dura 0,1 segundo. Objeto rígido contra capacete para bem mais rápido, então o pico real de força pode ser muito maior que o calculado.</p>
+    <p>O alerta amarelo é um segundo critério, separado da fórmula: ele aparece quando a energia da queda chega a 40 joules, referência usada em prevenção de queda de objetos, ou quando a altura fica fora do alcance da fórmula.</p>
+    <p>Objetos pontiagudos ou cortantes podem ferir gravemente com qualquer resultado. Esta ferramenta apoia a análise de risco e não a substitui.</p>
+  </details>
+</main>
+<dialog id="poster" aria-labelledby="posterT">
+  <div class="titulo"><h3 id="posterT">Pôster gerencial</h3><button id="fecharPoster">Fechar</button></div>
+  <img id="posterImg" alt="">
+  <label for="rec">Recomendação à gestão</label>
+  <textarea id="rec" rows="4" maxlength="220"></textarea>
+  <label for="resp">Responsável pela análise</label>
+  <input id="resp" maxlength="50" autocomplete="name" placeholder="Nome que sai no rodapé">
+  <div class="acoes"><button id="enviarPoster" class="cheio">Enviar pôster</button><button id="baixarPoster">Baixar imagem</button></div>
+  <p id="posterNota" class="nota" role="status"></p>
+</dialog>
+<div id="toast" role="status"><span></span><button hidden></button></div>
+<script src="app.js" defer></script>
+</body>
+</html>
